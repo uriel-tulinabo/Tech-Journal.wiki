@@ -2,8 +2,8 @@
 
 ## Chapter 1
 
-### Word 1
-Definition here.
+### [protocol]
+A set of rules established for users to exchange information
 
-### Word 2
-Definition here.
+### [topology]
+Architecture of a network
