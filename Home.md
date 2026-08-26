@@ -3,4 +3,5 @@
 ## Course Journal
 - [NET-150-01](NET-150-01)
 
-## Topics
+## Quick Links
+- [Topics (Concept Definitions)](Topics)
