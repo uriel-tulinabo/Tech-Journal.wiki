@@ -2,8 +2,8 @@
 
 ## Chapter 1
 
-### [protocol]
+### [[protocol]]
 A set of rules established for users to exchange information
 
-### [topology]
+### [[topology]]
 Architecture of a network
