@@ -11,10 +11,12 @@
 
 ---
 
-## [Date] — Lecture/Lab Title
+## Glossary
 
-### Key Points
-- 
+### World 101 — Cyberspace and Cybersecurity (Assignment 1.1)
 
-### Concepts I Needed More Help With
--
+#### term1
+Definition here.
+
+#### term2
+Definition here.
