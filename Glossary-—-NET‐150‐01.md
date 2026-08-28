@@ -1,6 +1,7 @@
 # Glossary — NET-150-01
 
 ## Textbook — Chapter 1
+
 #### protocol
 A set of rules established for users to exchange information
 
@@ -8,6 +9,10 @@ A set of rules established for users to exchange information
 Architecture of a network
 
 ## Labs
+
+#### firewall
+A security system (hardware or software) that monitors and controls incoming and outgoing network traffic based on set rules, blocking unauthorized access while allowing legitimate traffic through.
+
 #### ipconfig
 A Windows command-line tool that displays your computer's network configuration, including IP address, subnet mask, and default gateway.
 
