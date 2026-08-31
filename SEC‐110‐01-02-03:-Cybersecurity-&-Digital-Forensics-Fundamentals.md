@@ -1,10 +1,12 @@
 # SEC-110-01/02/03: Cybersecurity & Digital Forensics Fundamentals — Tech Journal
 
-## [Date] — Lecture/Lab Title
+## [August 31st] — Lecture: Cybersecurity Foundations Triad,
+                            and Cybersecurity Concepts
 
 ### Key Points
-- 
-- 
+
+- fundamentals of cybersecurity: confidentiality,integrity and availability
+- 6 General Concepts of Cybersecurity: (“Hand Model”)  confidentiality,integrity, availability, think like an adversary,defense in depth, keep it simple
 
 ### Concepts I Needed More Help With
 - 
@@ -77,3 +79,24 @@ A security measure where a computer/network is physically isolated from the inte
 
 #### splinternet
 A term describing a scenario where the internet fractures into separate, disconnected systems as countries apply their own rules (a possible outcome of widespread cyber sovereignty).
+
+###  confidentiality
+The property that information is not disclosed to unauthorized individuals, entities, or processes; 
+preserving authorized restrictions on information access and disclosure.
+
+### integrity
+Assurance that information is accurate and trustworthy
+
+### Availability
+Information is accessible to authorized persons. 
+
+### Think Like an Adversary
+A thinking process that considers the potential actions of the opposing force (adversary) working against the desired result; 
+ability to anticipate the actions of your adversary and build security measures to defend your information/network – ultimately preventing unauthorized access and loss of data.  
+
+### Defense in Depth
+Multiple layers of security controls are put into place within a system to protect information.
+
+### Keep it Simple
+Value of keeping computer programming/system design simple without compromising the ability to protect information/data from unauthorized access.
+
