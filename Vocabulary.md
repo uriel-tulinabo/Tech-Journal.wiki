@@ -58,12 +58,18 @@ A 7-layer framework that standardizes how two computers communicate over a netwo
 
 ## Lab 2-1: Intro to Packet Tracer
 
-### Straight-through cable — An Ethernet cable where the wire order is identical on both ends (pins match 1-to-1). Used to connect dissimilar devices — e.g., a PC to a switch.
+### Switch
 
-### Crossover cable — An Ethernet cable with the wire order swapped on one end. Used to connect similar devices directly — e.g., PC to PC, or switch to switch.
+A network device that connects multiple devices (PCs) within a LAN and forwards data only to the specific port/device it's intended for, based on MAC address.
 
-### FastEthernet0 (Fa0) — A type of Ethernet interface/port that supports speeds up to 100 Mbps. The "0" indicates the interface number on the device (e.g., first port).
+### Router
 
-### Switch — A network device that connects multiple devices (PCs) within a LAN and forwards data only to the specific port/device it's intended for, based on MAC address.
+A network device that connects different networks together and directs (routes) traffic between them, typically based on IP address.
 
-###Router — A network device that connects different networks together and directs (routes) traffic between them, typically based on IP address.
+### Straight-through Cable
+
+An Ethernet cable where the wire order is identical on both ends (pins match 1-to-1). Used to connect *dissimilar* devices — e.g., a PC to a switch.
+
+### FastEthernet0
+
+A type of Ethernet interface/port that supports speeds up to 100 Mbps. The "0" indicates the interface number on the device.
