@@ -15,7 +15,7 @@
 
 ## Glossary
 
-### World 101 — Cyberspace and Cybersecurity (Assignment 1.1)
+## World 101 — Cyberspace and Cybersecurity (Assignment 1.1)
 
 #### cyberspace
 The virtual world of computer networks and the internet, where digital information exists and is exchanged, as opposed to the physical world.
@@ -99,6 +99,8 @@ Multiple layers of security controls are put into place within a system to prote
 
 ### Keep it Simple
 Value of keeping computer programming/system design simple without compromising the ability to protect information/data from unauthorized access.
+
+## RISK, ADVERSITY, AND TRUST
 
 ### Threat
 A person, event, or condition that could cause harm to a system (e.g., a hacker, malware, phishing).
