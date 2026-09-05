@@ -80,7 +80,7 @@ A security measure where a computer/network is physically isolated from the inte
 #### splinternet
 A term describing a scenario where the internet fractures into separate, disconnected systems as countries apply their own rules (a possible outcome of widespread cyber sovereignty).
 
-###  confidentiality
+### confidentiality
 The property that information is not disclosed to unauthorized individuals, entities, or processes; 
 preserving authorized restrictions on information access and disclosure.
 
@@ -99,4 +99,33 @@ Multiple layers of security controls are put into place within a system to prote
 
 ### Keep it Simple
 Value of keeping computer programming/system design simple without compromising the ability to protect information/data from unauthorized access.
+
+### Threat
+A person, event, or condition that could cause harm to a system (e.g., a hacker, malware, phishing).
+
+### Vulnerability
+
+A weakness in a system that makes it easier for a threat to succeed (e.g., weak passwords, no device management, one IT staff member).
+
+### Risk Matrix
+
+A tool used to evaluate cybersecurity risks by combining a threat's likelihood (how probable it is) and consequence (how severe the impact would be) to produce an overall risk level: Low, Medium, or High.
+
+### Multi-Factor Authentication (MFA)
+
+A security method requiring more than one form of verification (e.g., a password plus a code sent to a phone) to log in, making stolen or guessed passwords less effective on their own.
+
+### Phishing
+
+A social engineering attack where an attacker sends fake emails or websites to trick someone into revealing login credentials or other sensitive information.
+
+### Brute-Forcing / Password Guessing
+
+An attack method where someone repeatedly tries passwords (often predictable ones) to gain unauthorized access to an account.
+
+### Device Management Software
+
+Software that allows IT staff to centrally monitor, update, and secure multiple devices (like laptops) across an organization, instead of relying on individual users to maintain them.
+
+
 
