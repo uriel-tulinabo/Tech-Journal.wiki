@@ -1,6 +1,6 @@
 # NET-150-01 — Lecture Notes
 
-[← Back to Tech Journal](NET-150-01) · [Labs](NET-150-Labs) · [Vocabulary](Vocabulary)
+[← Back to Tech Journal](NET‐150‐01) · [Labs](NET‐150‐Labs) · [Vocabulary](Vocabulary)
 
 ---
 
