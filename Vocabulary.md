@@ -213,6 +213,11 @@ The physical connection where a router connects to a network
 
 A device used to adapt a layer 1 (physical layer) technology to another layer 1 technology
 
+### Default gateway: the device a PC sends traffic to when the destination is on a different network.
+### Multilayer switch: a switch that can also route (Layer 2 + Layer 3).
+### Routed port: a switch port set with `no switchport` so it can have an IP address.
+### NVRAM: memory that keeps the saved (startup) config after a reboot.
+
 
 
 
