@@ -476,3 +476,77 @@ Each RID was picked automatically as the router's highest interface IP, since I 
 - **Wrong mode in screenshots:** some of my first screenshots showed `R3>` instead of `R3#`, which is user mode, not administrator mode. I typed `enable` and retook them.
 - **Network statement with .1 instead of .0:** I typed `network 10.10.10.1 0.0.0.255 area 0` instead of `10.10.10.0`. I tried `no ip network 10.10.10.1`, which failed because it isn't a real command and I was in the wrong mode. `show run | section ospf` showed the router had already saved it as `10.10.10.0`, because the 0.0.0.255 wildcard ignores the last octet.
 - **Typos in the CLI:** I typed `eit` instead of `exit`, and `show ip ospf neighbors` instead of `show ip ospf neighbor`. Both gave `% Invalid input detected at '^' marker`, and the `^` showed me where the mistake was.
+---
+# Lab 10-1: Simple Routing Lab
+
+**Summary:** In this lab I set up three PCs on different networks, used a multilayer switch as their default gateway, and watched how the MAC addresses change when a packet gets routed.
+
+## Steps I followed
+
+1. Opened `lab10-1-starter.pkt` in Packet Tracer.
+2. Gave each PC an IP and default gateway (all /24 = `255.255.255.0`):
+
+| PC  | IP            | Default Gateway |
+|-----|---------------|-----------------|
+| PC0 | 192.168.1.10  | 192.168.1.1     |
+| PC1 | 192.168.2.20  | 192.168.2.1     |
+| PC2 | 192.168.3.30  | 192.168.3.1     |
+
+3. Gave each switch interface the gateway IP for its PC:
+
+| Interface        | IP          |
+|------------------|-------------|
+| FastEthernet0/1  | 192.168.1.1 |
+| FastEthernet0/2  | 192.168.2.1 |
+| FastEthernet0/3  | 192.168.3.1 |
+
+4. Pinged PC1 and PC2 from PC0. Both worked.
+5. Used Simulation Mode to follow a ping from PC0 to PC1 and looked at the MAC addresses at the switch.
+6. Saved the switch config to NVRAM and checked the IPs were still there.
+
+## Useful commands
+
+```
+enable
+configure terminal
+ip routing                          ! turns on routing on the multilayer switch
+interface fastEthernet0/1
+ no switchport                      ! makes the port a routed (Layer 3) port
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+exit
+end
+copy running-config startup-config  ! saves config to NVRAM (or: write memory)
+show ip interface brief             ! checks IPs on the interfaces
+show running-config
+```
+
+## Problems / Troubleshooting
+
+- The first ping timed out. This is normal in Packet Tracer because the devices are still doing ARP to learn MAC addresses. The next pings worked.
+- The TYPE field in the PDU details was cut off and showed `0x08`. It is really `0x0800`, which means IPv4.
+
+## Q2 Answers
+
+**Packet arriving at the switch (Inbound):**
+- Source MAC: `000B.BE90.7E62` (PC0)
+- Destination MAC: `00E0.A3EB.0E01` (switch, Fa0/1)
+
+**Packet leaving the switch (Outbound):**
+- Source MAC: `00E0.A3EB.0E02` (switch, Fa0/2)
+- Destination MAC: `0060.3E0D.65A0` (PC1)
+
+**Why does the Destination MAC arriving match the Source MAC leaving?**
+They don't totally match. They differ only in the last byte (0E01 vs 0E02) because both belong to the multilayer switch. The packet comes in on one side of the switch and goes out the other side, and each side has its own MAC. It did not just switch the packet, it also routed it.
+
+## Tech Journal Questions
+
+**How do you set the IP and subnet mask on different interfaces of a multilayer switch?**
+Click the switch and go to the Config tab, pick the interface (like FastEthernet0/1), and type the IP and subnet mask. In the CLI, go into the interface, type `no switchport` to make it a routed port, then `ip address <IP> <mask>`. Each interface needs its own IP because each one is on a different network.
+
+**How do you enter simulation mode in Packet Tracer?**
+Click the **Simulation** button in the bottom-right corner (or press Shift+S). Use the **►|** button to move the packet one step at a time.
+
+**How do you set which types of packets you want to see in Simulation Mode?**
+In the Simulation panel, click **Show All/None** to clear everything, then click **Edit Filters**, go to the **IPv4** tab, and check the protocol I want (for this lab, **ICMP**).
+
