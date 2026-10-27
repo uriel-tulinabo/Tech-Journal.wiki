@@ -473,7 +473,7 @@ Each RID was picked automatically as the router's highest interface IP, since I 
 - **Neighbor table was empty:** right after fixing R1, `show ip ospf neighbor` showed nothing. I checked `show ip interface brief`, and the interfaces were up, so R1 wasn't the problem. The neighbors just needed time to form, and R2 still had no OSPF config. After I set up R2 and used Fast Forward Time, both neighbors showed FULL.
 - **Missing interface on R1:** `show ip ospf` on R1 said 2 interfaces instead of 3. `show run | section ospf` showed `192.168.20.0` was missing, so I added it back. After that it showed 3 interfaces, and R3's routing table got the 192.168.20.0 route (cost 65) back.
 ---
-# Lab 10-1: Simple Routing Lab
+## [10/27/2026] Lab 10-1: Simple Routing Lab
 
 **Summary:** In this lab I set up three PCs on different networks, used a multilayer switch as their default gateway, and watched how the MAC addresses change when a packet gets routed.
 
@@ -520,5 +520,73 @@ show running-config
 **Why does the Destination MAC arriving match the Source MAC leaving?**
 They don't totally match. They differ only in the last byte (0E01 vs 0E02) because both belong to the multilayer switch. The packet comes in on one side of the switch and goes out the other side, and each side has its own MAC. It did not just switch the packet, it also routed it.
 
+------
+## [10/27/2026] Lab 10-2: Observing ARP in Packet Tracer
+
+**Summary:** In this lab I built a small network with 4 PCs and a switch, and watched how the PCs' ARP tables and the switch's MAC address table fill up once the PCs start talking to each other.
+
+## Steps I followed
+
+1. Opened Packet Tracer and signed in with my Cisco Academy account.
+2. Dragged 4 generic PCs and 1 switch into the workspace (did not connect them yet).
+3. Hovered over each device to check its MAC and IP.
+4. On PC0, opened Desktop > Command Prompt and ran `arp -a`.
+5. Gave each PC an IP in Config > FastEthernet0 (mask `255.255.255.0`):
+
+| PC  | IP Address   |
+|-----|--------------|
+| PC0 | 10.10.10.100 |
+| PC1 | 10.10.10.101 |
+| PC2 | 10.10.10.102 |
+| PC3 | 10.10.10.103 |
+
+6. Checked the ARP tables again and the switch's MAC table.
+7. Connected the PCs with straight-through cables: PC0 → Fa0/10, PC1 → Fa0/11, PC2 → Fa0/12, PC3 → Fa0/13.
+8. Pinged PC3 from PC0, then checked that all PCs could ping each other.
+9. Checked the switch's MAC table again.
+
+## Useful commands
+
+```
+arp -a                      ! (on PC) shows the ARP table: IP -> MAC
+enable                      ! (on switch) Switch> -> Switch#
+exit                        ! leaves config mode, back to Switch#
+show mac-address-table      ! shows MAC addresses the switch learned and which port
+```
+
+## Problems / Troubleshooting
+
+none
+
+## Answers
+**Are there IP addresses assigned on the switch?**
+No. The switch has no IP address. It works at Layer 2 using MAC addresses, so it doesn't need one to forward packets.
+
+**ARP table on PC0 (before and after assigning IPs):**
+Empty both times ("No ARP Entries Found"). Giving a PC an IP doesn't fill the ARP table. It only fills up when the PC actually talks to another device.
+
+**What does it mean for PCs to be "on the same network"?**
+It means their IP addresses have the same network part (same subnet), based on the subnet mask. Because of that, they can communicate directly through a switch without needing a router or default gateway. Example: 10.10.10.100/24 and 10.10.10.103/24 both start with 10.10.10.
+
+**Switch MAC table before connecting the PCs:**
+Empty. The switch learns MAC addresses only when packets come in on its ports.
+
+**Switch MAC table after the pings:**
+
+| MAC Address      | Port   |
+|------------------|--------|
+| `00D0.FF16.1773` (PC0) | Fa0/10 |
+| `____.____.____` (PC1) | Fa0/11 |
+| `____.____.____` (PC2) | Fa0/12 |
+| `____.____.____` (PC3) | Fa0/13 |
+
+The switch learned each PC's MAC from the source address of the packets it received, and matched it to the port the packet came in on.
+
+## What I learned about ARP and Ethernet
+
+- To send an Ethernet frame, a PC needs the destination's **MAC address**, but I only gave it an **IP address**.
+- **ARP** fixes this: PC0 broadcasts "Who has 10.10.10.103?" and PC3 replies with its MAC.
+- PC0 saves that answer in its ARP table so it doesn't have to ask again.
+- The switch uses the MAC addresses in the packets to build its own table, so it knows which port to send packet to.
 
 
