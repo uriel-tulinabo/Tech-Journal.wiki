@@ -472,10 +472,6 @@ Each RID was picked automatically as the router's highest interface IP, since I 
 - **Wrong networks on R1:** I accidentally typed R2's networks on R1 (`192.168.30.0` and `10.10.20.0`). 192.168.30.0 is R2's LAN, so it did nothing on R1, and R1 was missing its own LAN and the link to R3. I removed it with `no network 192.168.30.0 0.0.0.255 area 0` inside `router ospf 1`, then added `192.168.20.0` and `10.10.10.0`.
 - **Neighbor table was empty:** right after fixing R1, `show ip ospf neighbor` showed nothing. I checked `show ip interface brief`, and the interfaces were up, so R1 wasn't the problem. The neighbors just needed time to form, and R2 still had no OSPF config. After I set up R2 and used Fast Forward Time, both neighbors showed FULL.
 - **Missing interface on R1:** `show ip ospf` on R1 said 2 interfaces instead of 3. `show run | section ospf` showed `192.168.20.0` was missing, so I added it back. After that it showed 3 interfaces, and R3's routing table got the 192.168.20.0 route (cost 65) back.
-- **Screenshots taken too early:** my first R2 `show ip ospf` showed only 1 LSA because R1 and R3 weren't configured yet. I retook it after all three routers were done, and it showed 3 LSAs.
-- **Wrong mode in screenshots:** some of my first screenshots showed `R3>` instead of `R3#`, which is user mode, not administrator mode. I typed `enable` and retook them.
-- **Network statement with .1 instead of .0:** I typed `network 10.10.10.1 0.0.0.255 area 0` instead of `10.10.10.0`. I tried `no ip network 10.10.10.1`, which failed because it isn't a real command and I was in the wrong mode. `show run | section ospf` showed the router had already saved it as `10.10.10.0`, because the 0.0.0.255 wildcard ignores the last octet.
-- **Typos in the CLI:** I typed `eit` instead of `exit`, and `show ip ospf neighbors` instead of `show ip ospf neighbor`. Both gave `% Invalid input detected at '^' marker`, and the `^` showed me where the mistake was.
 ---
 # Lab 10-1: Simple Routing Lab
 
@@ -521,32 +517,8 @@ show ip interface brief             ! checks IPs on the interfaces
 show running-config
 ```
 
-## Problems / Troubleshooting
-
-- The first ping timed out. This is normal in Packet Tracer because the devices are still doing ARP to learn MAC addresses. The next pings worked.
-- The TYPE field in the PDU details was cut off and showed `0x08`. It is really `0x0800`, which means IPv4.
-
-## Q2 Answers
-
-**Packet arriving at the switch (Inbound):**
-- Source MAC: `000B.BE90.7E62` (PC0)
-- Destination MAC: `00E0.A3EB.0E01` (switch, Fa0/1)
-
-**Packet leaving the switch (Outbound):**
-- Source MAC: `00E0.A3EB.0E02` (switch, Fa0/2)
-- Destination MAC: `0060.3E0D.65A0` (PC1)
-
 **Why does the Destination MAC arriving match the Source MAC leaving?**
 They don't totally match. They differ only in the last byte (0E01 vs 0E02) because both belong to the multilayer switch. The packet comes in on one side of the switch and goes out the other side, and each side has its own MAC. It did not just switch the packet, it also routed it.
 
-## Tech Journal Questions
 
-**How do you set the IP and subnet mask on different interfaces of a multilayer switch?**
-Click the switch and go to the Config tab, pick the interface (like FastEthernet0/1), and type the IP and subnet mask. In the CLI, go into the interface, type `no switchport` to make it a routed port, then `ip address <IP> <mask>`. Each interface needs its own IP because each one is on a different network.
-
-**How do you enter simulation mode in Packet Tracer?**
-Click the **Simulation** button in the bottom-right corner (or press Shift+S). Use the **►|** button to move the packet one step at a time.
-
-**How do you set which types of packets you want to see in Simulation Mode?**
-In the Simulation panel, click **Show All/None** to clear everything, then click **Edit Filters**, go to the **IPv4** tab, and check the protocol I want (for this lab, **ICMP**).
 
