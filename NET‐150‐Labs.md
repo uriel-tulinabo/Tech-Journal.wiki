@@ -472,121 +472,112 @@ Each RID was picked automatically as the router's highest interface IP, since I 
 - **Wrong networks on R1:** I accidentally typed R2's networks on R1 (`192.168.30.0` and `10.10.20.0`). 192.168.30.0 is R2's LAN, so it did nothing on R1, and R1 was missing its own LAN and the link to R3. I removed it with `no network 192.168.30.0 0.0.0.255 area 0` inside `router ospf 1`, then added `192.168.20.0` and `10.10.10.0`.
 - **Neighbor table was empty:** right after fixing R1, `show ip ospf neighbor` showed nothing. I checked `show ip interface brief`, and the interfaces were up, so R1 wasn't the problem. The neighbors just needed time to form, and R2 still had no OSPF config. After I set up R2 and used Fast Forward Time, both neighbors showed FULL.
 - **Missing interface on R1:** `show ip ospf` on R1 said 2 interfaces instead of 3. `show run | section ospf` showed `192.168.20.0` was missing, so I added it back. After that it showed 3 interfaces, and R3's routing table got the 192.168.20.0 route (cost 65) back.
+- **Screenshots taken too early:** my first R2 `show ip ospf` showed only 1 LSA because R1 and R3 weren't configured yet. I retook it after all three routers were done, and it showed 3 LSAs.
+- **Wrong mode in screenshots:** some of my first screenshots showed `R3>` instead of `R3#`, which is user mode, not administrator mode. I typed `enable` and retook them.
+- **Network statement with .1 instead of .0:** I typed `network 10.10.10.1 0.0.0.255 area 0` instead of `10.10.10.0`. I tried `no ip network 10.10.10.1`, which failed because it isn't a real command and I was in the wrong mode. `show run | section ospf` showed the router had already saved it as `10.10.10.0`, because the 0.0.0.255 wildcard ignores the last octet.
+- **Typos in the CLI:** I typed `eit` instead of `exit`, and `show ip ospf neighbors` instead of `show ip ospf neighbor`. Both gave `% Invalid input detected at '^' marker`, and the `^` showed me where the mistake was.
+
 ---
-## [10/27/2026] Lab 10-1: Simple Routing Lab
 
-**Summary:** In this lab I set up three PCs on different networks, used a multilayer switch as their default gateway, and watched how the MAC addresses change when a packet gets routed.
+## [10/30/2026] Packet Tracer Simple 2 Network – Class Lab
 
-## Steps I followed
+**Summary:** In this lab I built a network with two subnets (Foster and Skiff) connected by one router, pinged the server from the laptop, used Simulation Mode to follow HTTP packets, and saved the router config to NVRAM.
 
-1. Opened `lab10-1-starter.pkt` in Packet Tracer.
-2. Gave each PC an IP and default gateway (all /24 = `255.255.255.0`):
+### Using Simulation Mode
 
-| PC  | IP            | Default Gateway |
-|-----|---------------|-----------------|
-| PC0 | 192.168.1.10  | 192.168.1.1     |
-| PC1 | 192.168.2.20  | 192.168.2.1     |
-| PC2 | 192.168.3.30  | 192.168.3.1     |
+Simulation Mode lets me pause the network and watch each packet move one hop at a time, instead of everything happening instantly in Real-Time Mode.
 
-3. Gave each switch interface the gateway IP for its PC:
+1. Click the **stopwatch** icon in the lower right to switch to Simulation Mode.
+2. On the laptop, go to **Desktop → Web Browser**, type the server's IP address, and click **Go**.
+3. Click **Capture/Forward** to move the packets forward one hop at a time.
+4. Keep going until **HTTP** packets show up in the Event List in the Simulation Panel.
+5. Click the colored square in the **Info** column of an HTTP packet to open its **PDU details**.
+6. Look at the **Inbound PDU Details** or **Outbound PDU Details** tab to see the source and destination MAC addresses (Layer 2) and the source and destination IP addresses (Layer 3).
 
-| Interface        | IP          |
-|------------------|-------------|
-| FastEthernet0/1  | 192.168.1.1 |
-| FastEthernet0/2  | 192.168.2.1 |
-| FastEthernet0/3  | 192.168.3.1 |
+### Saving the Router Config
 
-4. Pinged PC1 and PC2 from PC0. Both worked.
-5. Used Simulation Mode to follow a ping from PC0 to PC1 and looked at the MAC addresses at the switch.
-6. Saved the switch config to NVRAM and checked the IPs were still there.
+**To save:** click the router → **Config** tab → **Save** next to NVRAM. If I'm in Simulation Mode, I switch back to **Real-Time Mode** first.
 
-## Useful commands
+Saving copies the running config into the startup config. If I don't save, the router comes back with no IP addresses.
 
-```
-enable
-configure terminal
-ip routing                          ! turns on routing on the multilayer switch
-interface fastEthernet0/1
- no switchport                      ! makes the port a routed (Layer 3) port
- ip address 192.168.1.1 255.255.255.0
- no shutdown
-exit
-end
-copy running-config startup-config  ! saves config to NVRAM (or: write memory)
-show ip interface brief             ! checks IPs on the interfaces
-show running-config
-```
+### Useful Packet Tracer Tips and Tricks
 
-**Why does the Destination MAC arriving match the Source MAC leaving?**
-They don't totally match. They differ only in the last byte (0E01 vs 0E02) because both belong to the multilayer switch. The packet comes in on one side of the switch and goes out the other side, and each side has its own MAC. It did not just switch the packet, it also routed it.
+- **Fast Forward Time:** skips the wait for links to turn green after a reboot or a change.
+- **Edit Filters** in the Simulation Panel: show only the protocols I care about (like HTTP or ICMP), so the Event List isn't full of other traffic.
+- **Reset Simulation:** clears the Event List so I can start a capture over.
+- **Simple PDU** (envelope icon): a quick ping test by clicking the source device and then the destination.
 
-------
-## [10/27/2026] Lab 10-2: Observing ARP in Packet Tracer
+### Problems and Troubleshooting
 
-**Summary:** In this lab I built a small network with 4 PCs and a switch, and watched how the PCs' ARP tables and the switch's MAC address table fill up once the PCs start talking to each other.
+I did not encounter any problems during this lab.
 
-## Steps I followed
+---
 
-1. Opened Packet Tracer and signed in with my Cisco Academy account.
-2. Dragged 4 generic PCs and 1 switch into the workspace (did not connect them yet).
-3. Hovered over each device to check its MAC and IP.
-4. On PC0, opened Desktop > Command Prompt and ran `arp -a`.
-5. Gave each PC an IP in Config > FastEthernet0 (mask `255.255.255.0`):
+## [10/30/2026] Lab 10-4 – DHCP and Sniffing HTTP Traffic
 
-| PC  | IP Address   |
-|-----|--------------|
-| PC0 | 10.10.10.100 |
-| PC1 | 10.10.10.101 |
-| PC2 | 10.10.10.102 |
-| PC3 | 10.10.10.103 |
+**Summary:** In this lab I built a network with two PCs, a router and a server, set up the router as a DHCP server so the PCs got their IP addresses automatically, and used two sniffers to capture and inspect ARP, ICMP, HTTP and DHCP traffic.
 
-6. Checked the ARP tables again and the switch's MAC table.
-7. Connected the PCs with straight-through cables: PC0 → Fa0/10, PC1 → Fa0/11, PC2 → Fa0/12, PC3 → Fa0/13.
-8. Pinged PC3 from PC0, then checked that all PCs could ping each other.
-9. Checked the switch's MAC table again.
+### How to Configure a DHCP Pool on a Cisco Router
 
-## Useful commands
+1. Go into administrator mode, then config mode:
+   ```
+   Router> enable
+   Router# config terminal
+   ```
+2. Exclude the addresses DHCP should **not** hand out (like the gateway or addresses saved for other devices):
+   ```
+   Router(config)# ip dhcp excluded-address [IP address]
+   Router(config)# ip dhcp excluded-address [IP address start] [IP address end]
+   ```
+   The first command excludes one address. The second excludes a whole range (start and end).
+3. Create the pool and give it a name. This puts me in dhcp-config mode:
+   ```
+   Router(config)# ip dhcp pool Workstation_Network
+   ```
+4. Tell the pool which network to hand out addresses from:
+   ```
+   Router(dhcp-config)# network [IP address] [Subnet Mask]
+   ```
+5. Set the default gateway the PCs will get:
+   ```
+   Router(dhcp-config)# default-router [Default Gateway IP address]
+   ```
+   (A DNS server can be added here with `dns-server [IP address]`.)
+6. Exit and check the pool:
+   ```
+   Router(dhcp-config)# exit
+   Router(config)# exit
+   Router# show ip dhcp pool
+   ```
+7. On each PC: **Desktop → IP Configuration →** switch from **Static** to **DHCP**.
 
-```
-arp -a                      ! (on PC) shows the ARP table: IP -> MAC
-enable                      ! (on switch) Switch> -> Switch#
-exit                        ! leaves config mode, back to Switch#
-show mac-address-table      ! shows MAC addresses the switch learned and which port
-```
+### How to Set Up a Sniffer in Packet Tracer
 
-## Problems / Troubleshooting
+1. Add a **Sniffer** device and place it **in the middle of a link** (for example, between a switch and the router), so traffic has to pass through it.
+2. Connect the cables to the sniffer's **Eth0** and **Eth1** ports.
+3. Click the sniffer → **GUI** tab:
+   - Set **Service** to **On**.
+   - Under **Incoming Packets**, pick the port to sniff. If the switch is plugged into Eth0, pick **Port0**.
+4. Click **Edit Filters**, click **Show All/None** to uncheck everything, then check **ARP**, **DHCP** and **ICMP** on the IPv4 tab, and **HTTP** on the Misc tab.
+5. Click **Clear** to remove any packets that were already captured.
+6. Send some traffic (a ping, a web page), then click a packet in the list to see its details (MAC addresses, IP addresses, ports, headers).
 
-none
+To use two sniffers, I set up each one the same way on a different link.
 
-## Answers
-**Are there IP addresses assigned on the switch?**
-No. The switch has no IP address. It works at Layer 2 using MAC addresses, so it doesn't need one to forward packets.
+### Useful Commands
 
-**ARP table on PC0 (before and after assigning IPs):**
-Empty both times ("No ARP Entries Found"). Giving a PC an IP doesn't fill the ARP table. It only fills up when the PC actually talks to another device.
+| Command | Where | What it does |
+|---|---|---|
+| `show ip dhcp pool` | Router | Shows the pool name, its IP range and how many addresses are leased |
+| `show run \| include dhcp` | Router | Shows only the DHCP lines in the config (exclusions and pool name) |
+| `no ip dhcp pool <name>` | Router | Deletes a DHCP pool |
+| `clear arp-cache` | Router | Clears the router's ARP table |
 
-**What does it mean for PCs to be "on the same network"?**
-It means their IP addresses have the same network part (same subnet), based on the subnet mask. Because of that, they can communicate directly through a switch without needing a router or default gateway. Example: 10.10.10.100/24 and 10.10.10.103/24 both start with 10.10.10.
+### Why a Company Would Set Up a Sniffer
 
-**Switch MAC table before connecting the PCs:**
-Empty. The switch learns MAC addresses only when packets come in on its ports.
+1. **Troubleshooting network problems:** a sniffer shows exactly what packets are being sent, so the IT team can find why something isn't working, like a device not getting an IP from DHCP or a server not answering.
+2. **Security monitoring:** a sniffer can spot suspicious traffic, like malware talking to an outside server, port scans, or someone sending fake DHCP or ARP messages.
 
-**Switch MAC table after the pings:**
+### Problems and Troubleshooting
 
-| MAC Address      | Port   |
-|------------------|--------|
-| `00D0.FF16.1773` (PC0) | Fa0/10 |
-| `____.____.____` (PC1) | Fa0/11 |
-| `____.____.____` (PC2) | Fa0/12 |
-| `____.____.____` (PC3) | Fa0/13 |
-
-The switch learned each PC's MAC from the source address of the packets it received, and matched it to the port the packet came in on.
-
-## What I learned about ARP and Ethernet
-
-- To send an Ethernet frame, a PC needs the destination's **MAC address**, but I only gave it an **IP address**.
-- **ARP** fixes this: PC0 broadcasts "Who has 10.10.10.103?" and PC3 replies with its MAC.
-- PC0 saves that answer in its ARP table so it doesn't have to ask again.
-- The switch uses the MAC addresses in the packets to build its own table, so it knows which port to send packet to.
-
-
+I did not encounter any problems during this lab.
