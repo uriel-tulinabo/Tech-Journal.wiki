@@ -581,3 +581,82 @@ To use two sniffers, I set up each one the same way on a different link.
 ### Problems and Troubleshooting
 
 I did not encounter any problems during this lab.
+
+---
+
+## [11/15/2026] Lab 12-2 – Secure Wireless LAN with WPA2
+
+**Summary:** In this lab I built a wireless network secured with WPA2, connected three laptops to it, and showed that they could reach a web server on another network.
+
+
+| Device | Interface | IP Address | Subnet Mask | Default Gateway |
+|---|---|---|---|---|
+| Wired Router | Fa0/0 | 192.168.30.1 | 255.255.255.0 | N/A |
+| Wired Router | Fa0/1 | 192.168.1.1 | 255.255.255.0 | N/A |
+| Wireless Router | Internet | 192.168.1.100 | 255.255.255.0 | 192.168.1.1 |
+| Wireless Router | LAN | 192.168.0.100 | 255.255.255.0 | N/A |
+| Laptop1 | Wireless NIC | 192.168.0.101 (DHCP) | 255.255.255.0 | 192.168.0.100 |
+| Laptop2 | Wireless NIC | 192.168.0.102 (DHCP) | 255.255.255.0 | 192.168.0.100 |
+| Laptop3 | Wireless NIC | 192.168.0.103 (DHCP) | 255.255.255.0 | 192.168.0.100 |
+| Web Server | Fa0 | 192.168.30.15 | 255.255.255.0 | 192.168.30.1 |
+
+### Setting Up the Wireless Router (WR → GUI)
+
+- Internet connection type: Static IP (192.168.1.100 / 255.255.255.0, gateway 192.168.1.1)
+- Router IP (LAN): 192.168.0.100 / 255.255.255.0
+- DHCP server: Enabled
+- Network mode: Wireless-N Only
+- SSID: ForensicsNet
+- SSID broadcast: Disabled
+- Security mode: WPA2 Personal (AES)
+
+I clicked **Save Settings** on every page. Hiding the SSID means that only devices that know the name of the network can connect. WPA2 means that devices also need the password to connect, and it encrypts the traffic.
+
+### Connecting the Laptops (Laptop → Desktop → PC Wireless)
+
+1. Profiles → New → name: Wireless Access
+2. Advanced Setup → Infrastructure Mode → Wireless Network Name: ForensicsNet
+3. Obtain network settings automatically (DHCP)
+4. Security: WPA2-Personal → enter the passphrase
+5. Save → Connect to Network
+
+Because the SSID is hidden, the network does not show up in the list, so I had to type the name in manually on each laptop.
+
+**Screenshot #1:** Laptop1 → More Information
+
+![Screenshot 1](PASTE-IMAGE-LINK-HERE)
+
+### Setting Up the Wired Router and Web Server
+
+- **Wired router → Config tab:** FastEthernet0/0 = 192.168.30.1, FastEthernet0/1 = 192.168.1.1 (mask 255.255.255.0, Port Status On)
+- **Web server → Desktop → IP Configuration:** Static, 192.168.30.15, 255.255.255.0, gateway 192.168.30.1
+- **Laptop → Desktop → Web Browser:** `http://192.168.30.15`
+
+**Screenshot #2:** Laptop2 opening the web server
+
+![Screenshot 2](PASTE-IMAGE-LINK-HERE)
+
+**Screenshot #3:** Laptop3 opening the web server
+
+![Screenshot 3](PASTE-IMAGE-LINK-HERE)
+
+### Useful Commands
+
+| Command | Where | What it does |
+|---|---|---|
+| `show ip interface brief` | Wired router (CLI) | Shows each interface's IP and if it is up |
+| `ping 192.168.0.100` | Laptop (Command Prompt) | Tests the wireless router |
+| `ping 192.168.1.1` | Laptop (Command Prompt) | Tests the wired router's side facing the wireless router |
+| `ping 192.168.30.1` | Laptop (Command Prompt) | Tests the wired router's side facing the server |
+| `ping 192.168.30.15` | Laptop (Command Prompt) | Tests the web server |
+
+### Problems and Troubleshooting
+
+- **"No association with access point":** after I created the profile on Laptop1, it was not connected. I went to the Profiles tab, selected my profile, and clicked **Connect**. Then it connected.
+- **Laptops could not reach the wired router:** the browser said "Request timed out." I pinged step by step from the laptop, and only the wireless router (192.168.0.100) answered. Both router interfaces showed "up/up," so I checked the port labels and saw the cables were in the wrong ports on the wired router. I put Fa0/1 to the wireless router and Fa0/0 to the web server.
+- **"Server Reset Connection" in the browser:** pings to 192.168.30.15 worked, but the web page did not load. The ping replies had a TTL of 254, which means a router was answering, not the server. `show ip interface brief` showed that I typed the server's address (192.168.30.15) on the router's interface by mistake. I changed it to 192.168.30.1, and the web page loaded.
+- **Wired router could not ping the wireless router:** this happened even when everything worked. This is normal, because the wireless router blocks pings coming in from its Internet side.
+
+### What I Learned
+
+I learned how to set up a secure wireless network with a hidden SSID and WPA2. I also learned that "up/up" does not mean the cables are in the right ports, and that pinging each device one by one helps find exactly where the network breaks.
