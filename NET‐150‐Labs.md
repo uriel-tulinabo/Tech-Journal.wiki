@@ -624,7 +624,7 @@ Because the SSID is hidden, the network does not show up in the list, so I had t
 
 **Screenshot #1:** Laptop1 → More Information
 
-![Screenshot 1](PASTE-IMAGE-LINK-HERE)
+<img width="667" height="516" alt="image" src="https://github.com/user-attachments/assets/44d43ad8-bb91-41a8-8891-df06091fa0a4" />
 
 ### Setting Up the Wired Router and Web Server
 
@@ -634,11 +634,11 @@ Because the SSID is hidden, the network does not show up in the list, so I had t
 
 **Screenshot #2:** Laptop2 opening the web server
 
-![Screenshot 2](PASTE-IMAGE-LINK-HERE)
+<img width="573" height="604" alt="image" src="https://github.com/user-attachments/assets/36bd928b-e9a4-4173-a896-1ab2ca2905ce" />
 
 **Screenshot #3:** Laptop3 opening the web server
 
-![Screenshot 3](PASTE-IMAGE-LINK-HERE)
+<img width="573" height="604" alt="image" src="https://github.com/user-attachments/assets/7e12cb3f-f1c8-4154-b1af-f5930503e16d" />
 
 ### Useful Commands
 
