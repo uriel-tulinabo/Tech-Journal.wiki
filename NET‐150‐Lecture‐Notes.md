@@ -896,12 +896,3 @@ dig ANY isc.org @<open resolver IP> +edns=0 +notcp +bufsize=4096
 - Networks should block spoofed packets (ACLs on routers that drop fake source addresses).
 
 ---
-
-## Questions to Remember
-
-- **What are the 3 steps of an attack?** Recon → Probe → Exploit.
-- **Which RIR covers Champlain?** ARIN.
-- **What's the difference between IDS and IPS?** IDS only alerts. IPS can block.
-- **Why can't Internet users connect to 192.168.x.x?** Private addresses aren't routed on the Internet; NAT only translates outbound traffic.
-- **What makes Layer 7 firewalls different?** They can read the packet's data (URLs, applications), not just IPs and ports.
-- **Why does amplification work?** UDP lets the attacker spoof the victim's IP, and the server sends a much larger answer to the victim.
