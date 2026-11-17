@@ -619,3 +619,290 @@ The Open Shortest Path First (OSPF) protocol was introduced in 1989 as an experi
 4. **Building the LSDB:** Each router uses the LSAs to build its **link-state database (LSDB)**, a full map of the network.
 5. **Calculating best paths:** The router runs the SPF algorithm using the cost of each link to build the **SPF tree**.
 6. **Updating the routing table:** The best paths from the SPF tree go into the routing table. This process is only repeated when a change happens on one of the OSPF-enabled devices.
+-----
+# Network Defense and Intrusion Prevention
+
+**Summary:** This lecture was about how attackers plan an attack, and the tools a network uses to defend itself: access control, NAT, firewalls, IDS/IPS, and protection against DoS and amplification attacks.
+
+---
+
+## 1. Steps of a Cyber-Attack
+
+Attackers usually go through 3 steps:
+
+1. **Reconnaissance (Recon):** find the targets. Collect information about the organization.
+2. **Probe:** look for a weakness (vulnerability) in the targets.
+3. **Exploit:** use the weakness to complete the attack.
+
+Defenders should think the same way. If I know what an attacker can find out about us, I know what I need to protect.
+
+---
+
+## 2. Recon: What Can Anyone Find About Champlain?
+
+Using simple public tools, I can find:
+
+- Domain registration info for `champlain.edu`
+- Champlain's registered IP addresses
+- Accounts that might be useful to an attacker (people, emails)
+- Vendors Champlain uses for software and hardware
+
+### Domain registrations (WHOIS)
+- **ICANN** (Internet Corporation for Assigned Names and Numbers) manages domain names.
+- Every organization has to register its domain, and that info is public.
+- I can look it up with a **Domain WHOIS** search for `champlain.edu`.
+
+### IP addresses
+- **IANA** (Internet Assigned Numbers Authority) coordinates IP addresses for the whole world.
+- IANA splits the world into 5 regions (RIRs). Each one has its own WHOIS service:
+
+| Region | Covers |
+|---|---|
+| AfriNIC | Africa |
+| APNIC | Asia / Pacific |
+| ARIN | North America |
+| LACNIC | Latin America and Caribbean |
+| RIPE | Europe, Middle East, Central Asia |
+
+- Champlain is in the US, so I use **ARIN** → *Advanced Search* → search by **Organization**.
+
+---
+
+## 3. Network-Based Defenses (Overview)
+
+The 4 main network defense techniques:
+
+1. Access Control
+2. Firewalls
+3. Intrusion Detection (IDS)
+4. Intrusion Prevention (IPS)
+
+---
+
+## 4. Access Control
+
+Access control uses network connections and routing devices to control who can reach a system.
+
+### How is the system connected?
+- **Not connected to any network (stand-alone):** the best network defense. If there is no connection, nobody can attack it over the network.
+- **On a private network (not the Internet):** used in very secure places like the military or the power grid. They run separate networks.
+- **On the Internet:** most exposed, needs the most protection.
+
+### Routers
+- A router moves traffic between different networks (like a post office sorting mail).
+- I can make **routing rules** to control which networks are allowed to talk to each other.
+- I can make **ACLs (Access Control Lists)** to drop certain traffic, like:
+  - spoofed (fake) addresses
+  - certain protocols
+
+### NAT (Network Address Translation)
+- Inside the network, computers use **private IP addresses**.
+- When they go on the Internet, the router translates them to a **public IP**, and keeps track of each translation in a table.
+- Private IP ranges:
+  - `10.0.0.0`
+  - `172.16.0.0`
+  - `192.168.0.0`
+
+**From the diagram:**
+- Inside computers: `192.168.3.55`, `192.168.3.74`, server `192.168.3.100`
+- The NAT router's outside (public) interface is `129.170.25.0`
+- Outbound: the router translates `192.168.3.x` → `129.170.25.x`, so inside computers can reach the Internet ✅
+- Inbound: Internet users **cannot** start a connection to `192.168.3.x`, because private addresses are not routed on the Internet ❌
+
+**Why NAT is a defense:** outside people can't directly reach my inside computers. The only traffic that comes back in is replies to connections that an inside computer started.
+
+---
+
+## 5. Firewalls
+
+A firewall is a device that controls traffic **in and out** of a network based on a **ruleset** (a list of allow/deny rules).
+
+**From the "Basic Firewall" diagram:**
+
+| Traffic | Allowed? | Why |
+|---|---|---|
+| Outside e-mail server → our e-mail server | ✅ Allowed | E-mail needs to come in |
+| Outside → our web server (web request) | ✅ Allowed | Our website should be public |
+| Employee laptop → Internet (web browsing) | ✅ Allowed | Employees need the web |
+| Outside → our web server's SQL service | ❌ Blocked | Database should never be open to the Internet |
+| Outside → connect to employee laptop | ❌ Blocked | Nobody outside should start connections to our laptops |
+| Web browsing from our e-mail server | ❌ Blocked | Servers shouldn't browse the web; it's a malware risk |
+
+### Layer 4 firewalls
+Rules use **Layer 3 (IP addresses)** and **Layer 4 (port numbers)**.
+
+Layer 3 examples (IP only):
+- Allow all external systems → `129.170.20.101`
+- Allow `153.104.15.6` → `129.170.118.112`
+- Allow `153.104.15.0/24` → `129.170.18.0/24`
+- Deny Any → `129.170.15.0/24`
+
+Adding Layer 4 (ports):
+- Allow all external → `129.170.20.101` on port **80**
+- Allow `153.104.15.6:3389` → `129.170.118.112:3389`
+- Allow `153.104.15.0/24` → `129.170.18.0/24` on port **443**
+- Deny Any → `129.170.15.0/24` on port **3389**
+
+Common ports to remember:
+
+| Port | Protocol |
+|---|---|
+| 80 | HTTP |
+| 443 | HTTPS |
+| 3389 | RDP (Remote Desktop) |
+
+### Layer 7 (Application) firewalls
+- Newer firewalls.
+- They can look at the **whole packet, including the data**, not just IPs and ports.
+- They can make rules based on:
+  - things inside the data, like URLs
+  - specific applications, no matter what port they use
+- Examples:
+  - Allow port 80 (HTTP) but **block Facebook**
+  - Allow port 80 to `129.170.20.101` but **block if the URL has `/admin.php`**
+
+**Layer 4 vs Layer 7 in one line:** Layer 4 only sees the address and port on the envelope. Layer 7 can open the envelope and read the letter.
+
+---
+
+## 6. IDS vs IPS
+
+| | IDS (Intrusion Detection System) | IPS (Intrusion Prevention System) |
+|---|---|---|
+| What it does | Watches traffic for patterns that look like attacks | Same thing |
+| When it finds one | Sends an **alert** to admins | **Blocks/drops** the traffic |
+| Comparison | Like a security camera | Like a security guard |
+
+### 3 types of IPS
+
+**1. Signature-based**
+- Inspects packets.
+- Looks for **known-bad** activity (like antivirus signatures).
+- Blocks vulnerability probes, exploits, malicious traffic.
+- Weakness: it can't catch brand-new attacks that don't have a signature yet.
+
+**2. Reputation-based**
+- Keeps a list of known **bad IP addresses and domain names**.
+- The list is updated often (for example, every hour).
+- Blocks traffic to/from those bad IPs and domains.
+
+**3. Anomaly-based**
+- Inspects **traffic flows**: data about the conversations between hosts (IPs, ports, number of packets, bytes).
+- Learns what "normal" looks like and catches **abnormal** activity.
+- Can detect:
+  - sudden huge amounts of e-mail (a spam engine)
+  - network scans
+  - port scans on one host
+  - Denial-of-Service attacks
+
+### Real products (from the "Network Security Defenses" diagram)
+
+| Product | Type | What it stops |
+|---|---|---|
+| **Tipping Point** | Signature IPS | Malware, phishing, exploits |
+| **Stealthwatch** (Cisco) | Anomaly IPS on the network border | Scans, spam, worms, bots, DoS |
+| **Palo Alto** | Layer 7 firewall + signature IPS | Compromise attempts, some malware/spyware/phishing; has a reputation blacklist |
+
+- All of them sit at the **network border**, between the attackers and our systems.
+- The red arrow going **out** in the diagram is **data theft** (sensitive data leaving). Defense is not only about stopping things coming in.
+- Palo Alto is strong because it combines **sessions (anomaly)** and **packet inspection (signature)** in one device, and it can make rules by application, user and packet content, not just IP and port.
+
+---
+
+## 7. Other Network Defenses
+
+- **VPN:** encrypted remote access, so nobody can sniff the traffic.
+- **Secure wireless:** authenticated and encrypted Wi-Fi, so nobody can eavesdrop.
+
+---
+
+## 8. CIA Triad and Network Security
+
+### Confidentiality
+- **Broken by:** eavesdropping / sniffing network traffic.
+- **Protected by:**
+  - securing physical access to network cables/links
+  - **encryption**:
+    - application data → **HTTPS**
+    - wireless → **WPA2**
+    - packets when the app doesn't encrypt → **IPsec**
+
+### Availability
+- Goal: keep important systems online and responding.
+- Main threat: **DoS (Denial of Service)**.
+- **DDoS (Distributed DoS):** many systems attack one target together.
+
+---
+
+## 9. DoS / DDoS Methods
+
+### Resource exhaustion
+Send so many requests that the service can't keep up. Examples:
+- thousands of systems keep downloading a big file from a web server
+- flooding a switch with fake source MAC addresses
+- sending hundreds of complex queries to a database server
+
+**Diagram:** one attacker controls 5 machines that all hit `example.com`. The normal visitor (green) can't get through because the server is too busy.
+
+### Bandwidth exhaustion
+A network link can only carry so many bits per second. If the attacker sends enough traffic, the link fills up and real traffic can't get through.
+
+### Spoofing
+- The attacker fakes the **source IP** of a packet so it looks like it came from the victim.
+- The server sends its answer to the **victim**, not the attacker.
+- **Diagram:** attacker `213.4.99.70` says "Hi, I'm `1.2.3.4`, I need some info" → the network device sends the info to `1.2.3.4` (the victim).
+- With enough spoofed packets, the victim is buried in responses it never asked for.
+
+### Amplification (spoofing + small question, big answer)
+The attacker sends a **small** request with the victim's spoofed IP, and the server sends a **much bigger** response to the victim.
+
+| Attack | Request | Response | Amplification |
+|---|---|---|---|
+| DNS (open resolver) | 64 bytes | 3,363 bytes | ~50x |
+| NTP `monlist` | 64 bytes | 13,184 bytes | ~206x |
+
+**DNS amplification command from the slide:**
+```
+dig ANY isc.org @<open resolver IP> +edns=0 +notcp +bufsize=4096
+```
+- `ANY` → asks for every type of record, so the answer is huge
+- `+notcp` → uses UDP, which doesn't check the source, so it can be spoofed
+- `+bufsize=4096` → allows a big response
+
+**NTP (Network Time Protocol):**
+- Normally used to keep clocks in sync.
+- The old **`monlist`** command replies with the **last 600 hosts** that connected to the server. That's a huge answer for a tiny question.
+
+### Real attack numbers
+
+| | DNS attack | NTP attack |
+|---|---|---|
+| Attacker | 1 laptop | 1 laptop |
+| Servers used | 5–7 compromised servers | 1 compromised server |
+| Networks that allowed spoofing | 3 | 1 |
+| Attack traffic sent | 9 Gbps of DNS requests (to 0.1% of all open resolvers) | 1.94 Gbps of monlist |
+| **Result** | **300+ Gbps** | **400+ Gbps** |
+
+**Takeaway:** with amplification, a small amount of resources can create a gigantic attack.
+
+---
+
+## 10. Preventing Amplification Attacks
+
+- **Configure services correctly:**
+  - limit what kinds of queries are allowed, and from whom
+  - for example, don't run an open DNS resolver for the whole Internet, and turn off NTP `monlist`
+- **Use firewalls** as an extra layer of defense.
+- Networks should block spoofed packets (ACLs on routers that drop fake source addresses).
+
+---
+
+## Questions to Remember
+
+- **What are the 3 steps of an attack?** Recon → Probe → Exploit.
+- **Which RIR covers Champlain?** ARIN.
+- **What's the difference between IDS and IPS?** IDS only alerts. IPS can block.
+- **Why can't Internet users connect to 192.168.x.x?** Private addresses aren't routed on the Internet; NAT only translates outbound traffic.
+- **What makes Layer 7 firewalls different?** They can read the packet's data (URLs, applications), not just IPs and ports.
+- **Why does amplification work?** UDP lets the attacker spoof the victim's IP, and the server sends a much larger answer to the victim.
+
