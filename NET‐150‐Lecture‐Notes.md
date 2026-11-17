@@ -620,7 +620,7 @@ The Open Shortest Path First (OSPF) protocol was introduced in 1989 as an experi
 5. **Calculating best paths:** The router runs the SPF algorithm using the cost of each link to build the **SPF tree**.
 6. **Updating the routing table:** The best paths from the SPF tree go into the routing table. This process is only repeated when a change happens on one of the OSPF-enabled devices.
 -----
-# Network Defense and Intrusion Prevention
+# 11/17/2026 — Network Defense and Intrusion Prevention
 
 **Summary:** This lecture was about how attackers plan an attack, and the tools a network uses to defend itself: access control, NAT, firewalls, IDS/IPS, and protection against DoS and amplification attacks.
 
@@ -905,4 +905,3 @@ dig ANY isc.org @<open resolver IP> +edns=0 +notcp +bufsize=4096
 - **Why can't Internet users connect to 192.168.x.x?** Private addresses aren't routed on the Internet; NAT only translates outbound traffic.
 - **What makes Layer 7 firewalls different?** They can read the packet's data (URLs, applications), not just IPs and ports.
 - **Why does amplification work?** UDP lets the attacker spoof the victim's IP, and the server sends a much larger answer to the victim.
-
